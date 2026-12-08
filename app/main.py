@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 
 app = FastAPI(
     title="Mini Árkalkulátor API",
-    version="1.0.0",
+    version="1.0.1",
     description="Példa üzleti alkalmazás CI/CD pipeline demonstrálásához.",
 )
 
@@ -22,10 +22,21 @@ class PriceResponse(BaseModel):
     gross_total: float
 
 
+@app.get("/", tags=["General"])
+def root():
+    """Főoldal alapinformációkkal és a fontosabb végpontokkal."""
+    return {
+        "message": "Mini Árkalkulátor API működik",
+        "version": "1.0.1",
+        "docs": "/docs",
+        "health": "/health",
+    }
+
+
 @app.get("/health", tags=["Operations"])
 def health_check():
     """Üzemeltetési végpont a sandbox környezet és a smoke test számára."""
-    return {"status": "ok", "service": "price-calculator", "version": "1.0.0"}
+    return {"status": "ok", "service": "price-calculator", "version": "1.0.1"}
 
 
 @app.post("/calculate", response_model=PriceResponse, tags=["Business Logic"])
