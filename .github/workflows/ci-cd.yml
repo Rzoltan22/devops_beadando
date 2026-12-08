@@ -63,3 +63,26 @@ jobs:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
+
+  deploy-and-verify:
+      name: Deploy to Sandbox and Smoke Test
+      needs: build-and-push
+      runs-on: ubuntu-latest
+      steps:
+        - name: Trigger Render deployment
+          run: |
+            curl -fsSL -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
+
+        - name: Verify live sandbox health (Smoke Test)
+          run: |
+            echo "Várakozás a sandbox környezet elindulására..."
+            for i in $(seq 1 24); do
+              if curl -fsS "${{ secrets.SANDBOX_URL }}/health" | grep -q '"status":"ok"'; then
+                echo "Sikeres telepítés! A szolgáltatás él és válaszol."
+                exit 0
+              fi
+              echo "Próbálkozás $i/24 - újrapróbálás 10 másodperc múlva..."
+              sleep 10
+            done
+            echo "Hiba: A szolgáltatás nem válaszolt időben."
+            exit 1
